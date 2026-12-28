@@ -128,7 +128,7 @@ const MINISTRIES = [
     meeting_info: "See the events calendar for upcoming Women's Meetings.",
     contact_info: "Church office: 201-343-0075 or info@thesummitnj.org",
     image_url: "/images/church-picnic.jpg",
-    connect_url: "https://forms.gle/bJ6cCmFePv62ti1U6",
+    connect_url: CHURCH.womensFellowshipContact,
     connect_label: "Get Connected",
     sort_order: 4,
   },
@@ -140,7 +140,7 @@ const MINISTRIES = [
     meeting_info: "Third Saturday of the month at 10:00 AM, 720 Summit Avenue, Hackensack, NJ 07601.",
     contact_info: "Church office: 201-343-0075 or info@thesummitnj.org",
     image_url: "/images/church-gathering.jpg",
-    connect_url: "https://forms.gle/bJ6cCmFePv62ti1U6",
+    connect_url: CHURCH.mensFellowshipForm,
     connect_label: "Get Connected",
     sort_order: 5,
   },
@@ -180,7 +180,7 @@ const NOTES: [string, string, string][] = [
   [
     "womens_fellowship",
     "Women's Fellowship schedule",
-    "The old website lists January 9 and February 13, 2027 meetings but does not state a regular schedule. The calendar repeats it on the second Saturday of each month. Add a confirmed schedule under Ministries if appropriate.",
+    "The old website lists January 9 and February 13, 2027 meetings but does not state a regular schedule. The calendar repeats it on the second Saturday of each month. Add a confirmed schedule under Ministries if appropriate. The old website's Women's Fellowship button opened the Men's Fellowship form, so the new site sends visitors to email the church office. Replace that link under Ministries and Events if a women's form exists.",
   ],
   [
     "online_wisdom_wednesday",
@@ -215,7 +215,7 @@ const NOTES: [string, string, string][] = [
   [
     "media_archive",
     "Sermon archive migration",
-    "342 audio sermons and 2 meeting recordings (2012–2021) were migrated from the old website's public sermon feed. The old page counts 343 sermons (259 by Pastor Bill von Husen), but the feed lists 342 (258 by him) and the remaining entry could not be found. Audio files stream from the old website's file storage. Five sermons had no speaker listed. Two April 2019 entries share one audio file on the old site.",
+    "342 audio sermons and 2 meeting recordings (2012–2021) were migrated from the old website's public sermon feed. The old page counts 343 sermons (259 by Pastor Bill von Husen), but the feed lists 342 (258 by him) and the remaining entry could not be found. Audio files stream from FaithConnector's storage, which hosts the old website. Export them before that account is closed (see README). Five sermons had no speaker listed. Two April 2019 entries share one audio file on the old site.",
   ],
   [
     "youtube_speakers",
@@ -250,7 +250,7 @@ const EVENTS: {
     starts_at: "2027-01-09T15:00:00.000Z",
     ends_at: "2027-01-09T17:00:00.000Z",
     recurrence: "monthly_weekday",
-    registration_url: CHURCH.fellowshipForm,
+    registration_url: CHURCH.womensFellowshipContact,
   },
   {
     title: "Men's Meeting and Breakfast",
@@ -259,7 +259,7 @@ const EVENTS: {
     starts_at: "2026-12-19T15:00:00.000Z",
     ends_at: "2026-12-19T17:00:00.000Z",
     recurrence: "monthly_weekday",
-    registration_url: CHURCH.fellowshipForm,
+    registration_url: CHURCH.mensFellowshipForm,
   },
   {
     title: "\"Wisdom Wednesday\" Bible Study",

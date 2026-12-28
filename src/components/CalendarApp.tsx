@@ -319,7 +319,13 @@ export function CalendarApp({
                 {selected.description ? <p className="prewrap">{selected.description}</p> : null}
                 {selected.registration_url ? (
                   <p>
-                    <a className="btn btn-outline" href={selected.registration_url} target="_blank" rel="noreferrer">Register</a>
+                    {selected.registration_url.startsWith("mailto:") ? (
+                      <a className="btn btn-outline" href={selected.registration_url}>Get Connected</a>
+                    ) : (
+                      <a className="btn btn-outline" href={selected.registration_url} target="_blank" rel="noreferrer">
+                        {/get you connected/i.test(selected.description) ? "Get Connected" : "Register"}
+                      </a>
+                    )}
                   </p>
                 ) : null}
                 <div className="modal-actions">

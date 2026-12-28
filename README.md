@@ -19,7 +19,7 @@ Local development stores data in `.pglite/` when `DATABASE_URL` is unset. Do not
 
 Required in production:
 
-- `DATABASE_URL`: a Postgres connection string. Without it, production uses a temporary in-memory database.
+- `DATABASE_URL`: a Postgres connection string. Production refuses to start without it. `ALLOW_IN_MEMORY_DB=1` allows a temporary in-memory database for a throwaway preview only. `npm run build` works without a database.
 - `SESSION_SECRET`: a random string of at least 32 characters (`openssl rand -hex 32`). Without it, the public site still works but administrator sign-in is disabled.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: create the first administrator account.
 - `SITE_URL`: the site's public address, such as `https://www.thesummitnj.org`. Used for canonical links, the sitemap, and social previews.
@@ -65,7 +65,21 @@ Prayer and volunteer forms always save to the database. Email notice is sent onl
 - Online giving links to the church Pushpay page: https://pushpay.com/g/thesummitchurch
 - The map uses OpenStreetMap and does not require a maps API key.
 - Videos link to and embed the church YouTube channel: https://www.youtube.com/@TheSummitChurchNJ
-- Audio sermons stream from the previous website's file storage.
+- Uploaded images and flyers are stored in the Postgres database, so they persist across restarts and deployments and are included in full backups.
+
+## Preserving the audio archive
+
+The audio sermons stream from FaithConnector's Amazon S3 storage (`faithconnector.s3.amazonaws.com/2924/downloads/`), which belongs to the old website's provider. Before that account is closed:
+
+```bash
+node scripts/export-audio.mjs download ./sermon-audio
+```
+
+This downloads about 24 GB and writes `manifest.json`. Rerunning it resumes and skips finished files. Upload the files to storage the church controls, then point the website at them:
+
+```bash
+DATABASE_URL=... node scripts/export-audio.mjs relink ./sermon-audio https://your-storage.example.com/sermons
+```
 
 ## Content notes
 

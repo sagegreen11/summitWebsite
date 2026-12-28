@@ -23,7 +23,8 @@ export const CHURCH = {
   facebook: "https://www.facebook.com/TheSummitNJ",
   instagram: "https://www.instagram.com/thesummitnj/",
   coreInstagram: "https://www.instagram.com/SummitCoreYouth/",
-  fellowshipForm: "https://forms.gle/bJ6cCmFePv62ti1U6",
+  mensFellowshipForm: "https://forms.gle/bJ6cCmFePv62ti1U6",
+  womensFellowshipContact: "mailto:info@thesummitnj.org?subject=Women%27s%20Fellowship",
   lat: 40.9075346,
   lng: -74.0501217,
   directionsUrl:
