@@ -536,3 +536,5 @@ fieldset { border: 1px solid var(--line); padding: 1rem; }
   .offset-frame, .hero-photo { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+.memory-card figcaption { color: var(--teal); font-weight: 600; font-size: 1rem; padding: 0 0.2rem; }
+.prose > div + p { margin-top: 0.8rem; }

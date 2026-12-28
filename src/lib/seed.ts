@@ -110,7 +110,7 @@ const MINISTRIES = [
     name: "Life Groups",
     summary:
       "Life Groups are a place to rest in good company, eat, study, and draw closer to God in a community of friends.",
-    body: "We know that life can be crazy sometimes. Through the busyness, everyone is looking for that elusive eighth day during the week. God even models a time to rest. This is what Life Groups are. Get connected and take a rest.\n\nEach Life Group season offers different topics. Life Groups are where you can ask questions, share experience, and learn from each other as you journey through life.",
+    body: "We know that life can be crazy sometimes. Through the busyness, everyone is looking for that elusive eighth day during the week. God even models a time to rest. This is what Life Groups are. Get connected and take a rest.\n\nEach Life Group season offers different topics. Life Groups are where you can ask questions, share experience, and learn from each other as you journey through life.\n\nOur Life Groups:\n- Deep Dive: Going deeper into God's Word together\n- Shape: Discovering your purpose in the Word\n- Financial Wellness: Biblical stewardship\n- Rooted: For students & youth\n\nInformation about these sessions will be coming soon.",
     meeting_info:
       "",
     contact_info: "Church office: 201-343-0075 or info@thesummitnj.org",
@@ -175,7 +175,7 @@ const NOTES: [string, string, string][] = [
   [
     "life_groups",
     "Life Groups schedule",
-    "The old Life Groups page describes a past March-through-April season and lists no meeting places. Add current meeting details under Ministries → Life Groups.",
+    "The four Life Groups are listed, but session times and places are not yet available. Add them under Ministries → Life Groups and update the coming soon note.",
   ],
   [
     "womens_fellowship",
@@ -279,6 +279,8 @@ const EVENTS: {
   },
 ];
 
+const GALLERY_CAPTIONS = ["2026 Trip to Belize", "Christmas Productions", "Tuscarora"];
+
 function cleanVideoTitle(title: string, speaker: string) {
   const parts = title.split("|").map((p) => p.trim()).filter(Boolean);
   const kept = parts.filter((p, i) => i === 0 || !(speaker && p.includes(speaker)) && !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(p));
@@ -323,7 +325,7 @@ export async function seedContent(): Promise<void> {
     );
     if (gallery) {
       for (let i = 1; i <= 6; i += 1) {
-        await sql("insert into gallery_photos (gallery_id, image_url, caption, sort_order, placeholder) values ($1, '', '', $2, true)", [gallery.id, i]);
+        await sql("insert into gallery_photos (gallery_id, image_url, caption, sort_order, placeholder) values ($1, '', $2, $3, true)", [gallery.id, GALLERY_CAPTIONS[i - 1] ?? "", i]);
       }
     }
     await sql("insert into galleries (year, title, published, sort_order) values (2025, '2025 Year in Review', false, 2)");
