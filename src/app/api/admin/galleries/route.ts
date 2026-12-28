@@ -52,8 +52,8 @@ export const PUT = adminRoute("content", async ({ body }) => {
   if (body.kind === "photo") {
     const image = link(body.image_url, "Photograph");
     await sql(
-      "update gallery_photos set image_url=$2, caption=$3, taken_on=$4, placeholder=$5 where id=$1",
-      [id, image, clean(body.caption, 300), isoDate(body.taken_on), !image],
+      "update gallery_photos set image_url=$2, caption=$3, taken_on=$4, placeholder=$5, alt_text=$6 where id=$1",
+      [id, image, clean(body.caption, 300), isoDate(body.taken_on), !image, clean(body.alt_text, 300)],
     );
     return;
   }

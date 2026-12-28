@@ -24,7 +24,7 @@ export function MemoryGrid({ photos, year }: { photos: GalleryPhoto[]; year: num
         const caption = [photo.caption, formatMediaDate(photo.taken_on)].filter(Boolean).join(" · ");
         return (
           <figure className="memory-card frame" key={photo.id}>
-            <Photo src={photo.image_url} alt={photo.caption || `A memory from ${year} at The Summit Church`} />
+            <Photo src={photo.image_url} alt={photo.alt_text || photo.caption || `A memory from ${year} at The Summit Church`} />
             {caption ? <figcaption className="caption">{caption}</figcaption> : null}
           </figure>
         );

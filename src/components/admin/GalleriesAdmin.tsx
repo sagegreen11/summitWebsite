@@ -11,9 +11,10 @@ function PhotoEditor({ photo, index, count, move, reload }: { photo: GalleryPhot
   const [image, setImage] = useState(photo.image_url);
   const [caption, setCaption] = useState(photo.caption);
   const [date, setDate] = useState(photo.taken_on ?? "");
+  const [alt, setAlt] = useState(photo.alt_text ?? "");
   const save = (next = image) =>
     run(async () => {
-      await api("galleries", "PUT", { kind: "photo", id: photo.id, image_url: next, caption, taken_on: date });
+      await api("galleries", "PUT", { kind: "photo", id: photo.id, image_url: next, caption, taken_on: date, alt_text: alt });
       await reload();
     }, "Photo saved.");
   return (
@@ -21,6 +22,7 @@ function PhotoEditor({ photo, index, count, move, reload }: { photo: GalleryPhot
       <ImagePicker label={`Photo ${index + 1}`} value={image} onChange={(url) => { setImage(url); void save(url); }} />
       <Field label="Caption"><input value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} /></Field>
       <Field label="Date (optional)"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+      <Field label="Image description (for screen readers)"><input value={alt} maxLength={300} onChange={(e) => setAlt(e.target.value)} /></Field>
       <div className="row-actions">
         <button className="btn btn-small" type="button" disabled={busy} onClick={() => save()}>Save</button>
         <button className="btn btn-outline btn-small" type="button" disabled={index === 0} onClick={() => move(-1)} aria-label={`Move photo ${index + 1} earlier`}>← Earlier</button>

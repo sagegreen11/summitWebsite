@@ -72,6 +72,7 @@ export type GalleryPhoto = {
   taken_on: string | null;
   sort_order: number;
   placeholder: boolean;
+  alt_text: string;
 };
 
 export async function getGalleries(publishedOnly = true) {
@@ -80,7 +81,7 @@ export async function getGalleries(publishedOnly = true) {
     `select id, year, title, published from galleries ${publishedOnly ? "where published = true" : ""} order by year desc, sort_order`,
   );
   const photos = await sql<GalleryPhoto>(
-    "select id, gallery_id, image_url, caption, to_char(taken_on, 'YYYY-MM-DD') as taken_on, sort_order, placeholder from gallery_photos order by sort_order, id",
+    "select id, gallery_id, image_url, caption, to_char(taken_on, 'YYYY-MM-DD') as taken_on, sort_order, placeholder, alt_text from gallery_photos order by sort_order, id",
   );
   return galleries.map((gallery) => ({
     ...gallery,

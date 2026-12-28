@@ -51,8 +51,11 @@ export async function restoreBackup(backup: Backup) {
     }
     for (const name of [...BACKUP_TABLES].reverse()) await query(`delete from ${name}`);
     for (const name of BACKUP_TABLES) {
+      const rows = name === "gallery_photos"
+        ? backup.tables[name].map((row) => ({ ...row, alt_text: typeof row.alt_text === "string" ? row.alt_text : "" }))
+        : backup.tables[name];
       await query(`insert into ${name} select * from jsonb_populate_recordset(null::${name}, $1::jsonb)`, [
-        JSON.stringify(backup.tables[name]),
+        JSON.stringify(rows),
       ]);
     }
   });
