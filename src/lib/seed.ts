@@ -200,7 +200,7 @@ const NOTES: [string, string, string][] = [
   [
     "year_in_review",
     "Year in Review photos",
-    "Seven 2026 photographs are in the Year in Review gallery. The Belize, Christmas Productions, and Tuscarora frames are still waiting for photographs. Upload those under Year in Review, then remove any remaining empty slots.",
+    "Seven 2026 photographs are in the Year in Review gallery. Add or replace photographs under Year in Review.",
   ],
   [
     "image_slots",
@@ -279,8 +279,6 @@ const EVENTS: {
   },
 ];
 
-const GALLERY_CAPTIONS = ["2026 Trip to Belize", "Christmas Productions", "Tuscarora"];
-
 const GALLERY_PHOTOS_2026 = [
   { file: "01-group-outdoors-aug4.jpg", caption: "Together outdoors at night", alt: "Eight people standing together outdoors at night in front of a building with palm trees", taken_on: "2026-08-04" },
   { file: "02-worship-hands-raised-oct3.jpg", caption: "Worship at The Summit Church", alt: "Congregation members standing with raised hands during worship", taken_on: "2026-10-03" },
@@ -334,13 +332,10 @@ export async function seedContent(): Promise<void> {
       "insert into galleries (year, title, published, sort_order) values (2026, '2026 Year in Review', true, 1) returning id",
     );
     if (gallery) {
-      for (let i = 1; i <= 6; i += 1) {
-        await sql("insert into gallery_photos (gallery_id, image_url, caption, sort_order, placeholder) values ($1, '', $2, $3, true)", [gallery.id, GALLERY_CAPTIONS[i - 1] ?? "", i]);
-      }
       for (const [i, p] of GALLERY_PHOTOS_2026.entries()) {
         await sql(
           "insert into gallery_photos (gallery_id, image_url, caption, alt_text, taken_on, sort_order, placeholder) values ($1, $2, $3, $4, $5, $6, false)",
-          [gallery.id, `/images/2026/${p.file}`, p.caption, p.alt, p.taken_on, 7 + i],
+          [gallery.id, `/images/2026/${p.file}`, p.caption, p.alt, p.taken_on, i + 1],
         );
       }
     }

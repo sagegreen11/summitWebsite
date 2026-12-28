@@ -129,7 +129,7 @@ export default async function HomePage() {
                   <Link key={g.id} className={`btn btn-small ${g.id === gallery.id ? "btn-teal" : "btn-outline"}`} href={`/year-in-review?year=${g.year}`}>{g.year}</Link>
                 ))}
               </div>
-              <MemoryGrid photos={gallery.photos.filter((p) => p.image_url || p.caption)} year={gallery.year} />
+              <MemoryGrid photos={gallery.photos.filter((p) => p.image_url)} year={gallery.year} />
             </>
           ) : null}
           <p style={{ marginTop: "1.4rem" }}>

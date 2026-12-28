@@ -33,7 +33,7 @@ export default async function YearInReviewPage({ searchParams }: { searchParams:
           {selected ? (
             <>
               <h2>{selected.title}</h2>
-              <MemoryGrid photos={selected.photos} year={selected.year} />
+              <MemoryGrid photos={selected.photos.filter((photo) => photo.image_url)} year={selected.year} />
             </>
           ) : (
             <p>Check back soon for memories from our church family.</p>
