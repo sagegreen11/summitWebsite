@@ -52,8 +52,11 @@ try {
       }
       for (const name of [...TABLES].reverse()) await client.query(`delete from ${name}`);
       for (const name of TABLES) {
+        const rows = name === "gallery_photos"
+          ? backup.tables[name].map((row) => ({ ...row, alt_text: typeof row.alt_text === "string" ? row.alt_text : "" }))
+          : backup.tables[name];
         await client.query(`insert into ${name} select * from jsonb_populate_recordset(null::${name}, $1::jsonb)`, [
-          JSON.stringify(backup.tables[name]),
+          JSON.stringify(rows),
         ]);
       }
       await client.query("commit");

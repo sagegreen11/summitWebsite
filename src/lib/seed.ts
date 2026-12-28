@@ -200,12 +200,12 @@ const NOTES: [string, string, string][] = [
   [
     "year_in_review",
     "Year in Review photos",
-    "The 2026 gallery starts with empty photo slots. Upload church photographs under Year in Review. Once real photos are added, remove any remaining empty slots.",
+    "Seven 2026 photographs are in the Year in Review gallery. Add or replace photographs under Year in Review.",
   ],
   [
     "image_slots",
     "Empty image slots",
-    "The Prayer, Serve, and Giving pages and the default event and audio sermon images use branded placeholders. Replace them under Images.",
+    "The Serve page and the default event and audio sermon images still use branded placeholders. Replace them under Images.",
   ],
   [
     "serve_opportunities",
@@ -279,7 +279,15 @@ const EVENTS: {
   },
 ];
 
-const GALLERY_CAPTIONS = ["2026 Trip to Belize", "Christmas Productions", "Tuscarora"];
+const GALLERY_PHOTOS_2026 = [
+  { file: "01-group-outdoors-aug4.jpg", caption: "Together outdoors at night", alt: "Eight people standing together outdoors at night in front of a building with palm trees", taken_on: "2026-08-04" },
+  { file: "02-worship-hands-raised-oct3.jpg", caption: "Worship at The Summit Church", alt: "Congregation members standing with raised hands during worship", taken_on: "2026-10-03" },
+  { file: "03-worship-prayer-oct3.jpg", caption: "Prayer during worship", alt: "A man praying with clasped hands during worship", taken_on: "2026-10-03" },
+  { file: "04-worship-congregation-oct3.jpg", caption: "The congregation in worship", alt: "Congregation members praying with hands raised during worship", taken_on: "2026-10-03" },
+  { file: "05-group-indoors-nov22.jpg", caption: "Friends gathered indoors", alt: "Five people smiling together indoors", taken_on: "2026-11-22" },
+  { file: "06-thirstmission-group-aug7.jpg", caption: "Group in matching shirts", alt: "A large group wearing matching turquoise shirts and backpacks", taken_on: "2026-08-07" },
+  { file: "07-missions-group-aug7.jpg", caption: "Missions group on the steps", alt: "A large group in matching navy shirts standing on steps", taken_on: "2026-08-07" },
+];
 
 function cleanVideoTitle(title: string, speaker: string) {
   const parts = title.split("|").map((p) => p.trim()).filter(Boolean);
@@ -324,8 +332,11 @@ export async function seedContent(): Promise<void> {
       "insert into galleries (year, title, published, sort_order) values (2026, '2026 Year in Review', true, 1) returning id",
     );
     if (gallery) {
-      for (let i = 1; i <= 6; i += 1) {
-        await sql("insert into gallery_photos (gallery_id, image_url, caption, sort_order, placeholder) values ($1, '', $2, $3, true)", [gallery.id, GALLERY_CAPTIONS[i - 1] ?? "", i]);
+      for (const [i, p] of GALLERY_PHOTOS_2026.entries()) {
+        await sql(
+          "insert into gallery_photos (gallery_id, image_url, caption, alt_text, taken_on, sort_order, placeholder) values ($1, $2, $3, $4, $5, $6, false)",
+          [gallery.id, `/images/2026/${p.file}`, p.caption, p.alt, p.taken_on, i + 1],
+        );
       }
     }
     await sql("insert into galleries (year, title, published, sort_order) values (2025, '2025 Year in Review', false, 2)");
