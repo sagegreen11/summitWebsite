@@ -1,29 +1,19 @@
 import type { MetadataRoute } from "next";
+import { getPublishedMinistries } from "@/lib/content";
+import { absolute } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const ministries = await getPublishedMinistries();
   const paths = [
-    "",
-    "/about",
-    "/about/beliefs",
-    "/ministries",
-    "/ministries/summit-kids",
-    "/ministries/core-youth",
-    "/ministries/life-groups",
-    "/ministries/womens-fellowship",
-    "/ministries/mens-fellowship",
-    "/events",
-    "/media",
-    "/prayer",
-    "/serve",
-    "/giving",
-    "/visit",
-    "/year-in-review",
-    "/faq",
-    "/next-steps",
+    "/", "/about", "/about/beliefs", "/ministries",
+    ...ministries.map((m) => `/ministries/${m.slug}`),
+    "/events", "/media", "/prayer", "/serve", "/giving", "/visit", "/year-in-review", "/faq", "/next-steps",
   ];
   return paths.map((path) => ({
-    url: `https://www.thesummitnj.org${path || "/"}`,
-    changeFrequency: "weekly",
-    priority: path === "" ? 1 : 0.7,
+    url: absolute(path),
+    changeFrequency: path === "/" || path === "/events" || path === "/media" ? "daily" : "weekly",
+    priority: path === "/" ? 1 : path === "/visit" ? 0.9 : 0.7,
   }));
 }

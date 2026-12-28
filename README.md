@@ -13,15 +13,41 @@ Open http://localhost:3000. The public site does not require an account. Adminis
 
 Local development stores data in `.pglite/` when `DATABASE_URL` is unset. Do not commit that folder.
 
-## Administrator access
+## Deploy
 
-Set these environment variables before the first start:
+`npm run build` builds the site and applies database migrations when `DATABASE_URL` is set. `npm start` serves it.
 
-- `ADMIN_EMAIL`
-- `ADMIN_PASSWORD`
-- `SESSION_SECRET` (recommended outside local development)
+Required in production:
+
+- `DATABASE_URL`: a Postgres connection string. Without it, production uses a temporary in-memory database.
+- `SESSION_SECRET`: a random string of at least 32 characters (`openssl rand -hex 32`). Without it, the public site still works but administrator sign-in is disabled.
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD`: create the first administrator account.
+- `SITE_URL`: the site's public address, such as `https://www.thesummitnj.org`. Used for canonical links, the sitemap, and social previews.
 
 If `ADMIN_PASSWORD_RESET=1` is also set, the matching administrator password is updated on startup.
+
+## Roles
+
+- **Administrator**: everything, including accounts and backups.
+- **Editor**: website content, events, galleries, media, ministries, and serve opportunities.
+- **Care team**: prayer requests and volunteer submissions only.
+
+## Backups
+
+A content snapshot is saved automatically once a day, and the 14 most recent are kept. Administrators can download a full backup (including uploaded images) or restore one under **Backups** in the admin dashboard.
+
+For off-site copies, schedule:
+
+```bash
+DATABASE_URL=... node scripts/backup.mjs export summit-backup.json
+DATABASE_URL=... node scripts/backup.mjs restore summit-backup.json
+```
+
+Backups contain prayer and volunteer submissions, so store them privately. Administrator accounts are not included.
+
+## Spam protection
+
+Public forms use a hidden honeypot field, a minimum fill time, per-visitor and site-wide rate limits, and a link limit. To add Cloudflare Turnstile, set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
 
 ## Optional notifications
 
@@ -39,7 +65,8 @@ Prayer and volunteer forms always save to the database. Email notice is sent onl
 - Online giving links to the church Pushpay page: https://pushpay.com/g/thesummitchurch
 - The map uses OpenStreetMap and does not require a maps API key.
 - Videos link to and embed the church YouTube channel: https://www.youtube.com/@TheSummitChurchNJ
+- Audio sermons stream from the previous website's file storage.
 
 ## Content notes
 
-Church text, ministries, published calendar events, and media were migrated from https://www.thesummitnj.org/. Year in Review starts with upload placeholders so administrators can add authentic photographs. Volunteer openings stay unpublished until the church confirms them.
+Church text, ministries, published calendar events, and media were migrated from https://www.thesummitnj.org/. Items that need confirmation are listed under **Review notes** in the admin dashboard.

@@ -40,6 +40,28 @@ export async function sqlOne<T = Record<string, unknown>>(
   return rows[0] ?? null;
 }
 
+export type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
+
+export async function transaction<R>(work: (query: Query) => Promise<R>): Promise<R> {
+  await sql("select 1");
+  if (cache.dbPool) {
+    const client = await cache.dbPool.connect();
+    try {
+      await client.query("begin");
+      const result = await work(async <T,>(text: string, params: unknown[] = []) => (await client.query(text, params)).rows as T[]);
+      await client.query("commit");
+      return result;
+    } catch (error) {
+      await client.query("rollback").catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  const db = await cache.dbLocal!;
+  return db.transaction((tx) => work(async <T,>(text: string, params: unknown[] = []) => (await tx.query<T>(text, params)).rows));
+}
+
 async function startLocal(): Promise<PGlite> {
   const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
   try {

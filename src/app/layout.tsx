@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 
@@ -19,8 +20,8 @@ export const metadata: Metadata = {
     template: "%s | The Summit Church",
   },
   description:
-    "The Summit Church in Hackensack, NJ. Sunday worship at 10:00 AM at 720 Summit Avenue.",
-  metadataBase: new URL("https://www.thesummitnj.org"),
+    "The Summit Church is a church in Hackensack, NJ. Join us for Sunday worship at 10:00 AM at 720 Summit Avenue.",
+  metadataBase: new URL(SITE_URL),
 };
 
 export default function RootLayout({
@@ -29,8 +30,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${fraunces.variable} ${sourceSans.variable}`}>{children}</body>
+    <html lang="en" className={`${fraunces.variable} ${sourceSans.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,16 +1,19 @@
 import { getEventsInRange } from "@/lib/content";
+import { startOfKey } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
 
+const KEY = /^\d{4}-\d{2}-\d{2}$/;
+
 export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const from = url.searchParams.get("from");
-  const to = url.searchParams.get("to");
-  const start = from ? new Date(from) : new Date();
-  const end = to ? new Date(to) : new Date(start.getTime() + 42 * 24 * 60 * 60 * 1000);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    return Response.json({ error: "Invalid date range" }, { status: 400 });
-  }
-  const events = await getEventsInRange(start, end, true);
+  const params = new URL(request.url).searchParams;
+  const from = params.get("from") ?? "";
+  const to = params.get("to") ?? "";
+  if (!KEY.test(from) || !KEY.test(to)) return Response.json({ error: "Invalid date range" }, { status: 400 });
+  const start = startOfKey(from);
+  const end = startOfKey(to);
+  const span = end.getTime() - start.getTime();
+  if (!(span > 0) || span > 100 * 86_400_000) return Response.json({ error: "Invalid date range" }, { status: 400 });
+  const events = (await getEventsInRange(start, end, true)).map((event) => ({ ...event, exceptions: undefined }));
   return Response.json({ events });
 }

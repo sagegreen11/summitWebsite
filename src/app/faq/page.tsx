@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import { PublicShell } from "@/components/PublicShell";
+import { pageInfo } from "@/lib/seo";
+import { JsonLd, PublicShell } from "@/components/PublicShell";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
-  description: "Answers for first-time guests at The Summit Church.",
-};
+const page = pageInfo("Frequently Asked Questions", "Answers for first-time guests at The Summit Church.", "/faq");
+export const metadata = page.metadata;
+export const dynamic = "force-dynamic";
 
 const FAQS = [
   {
@@ -23,7 +22,8 @@ const FAQS = [
 
 export default function FaqPage() {
   return (
-    <PublicShell>
+    <PublicShell share={page.share}>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       <section className="page-hero">
         <div className="wrap">
           <p className="kicker">Visit</p>

@@ -1,31 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { SpamCheck } from "./SpamCheck";
+import { useSubmission } from "./useSubmission";
 
-export function PrayerForm() {
-  const [status, setStatus] = useState<"idle" | "saving" | "done" | "error">("idle");
-  const [message, setMessage] = useState("");
-
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStatus("saving");
-    const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-    const response = await fetch("/api/prayer", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(data),
-    });
-    const payload = (await response.json()) as { error?: string };
-    if (!response.ok) {
-      setStatus("error");
-      setMessage(payload.error || "The request could not be saved.");
-      return;
-    }
-    form.reset();
-    setStatus("done");
-    setMessage("Your prayer request was received. The church team will handle it privately.");
-  }
+export function PrayerForm({ siteKey }: { siteKey?: string }) {
+  const { status, message, onSubmit } = useSubmission("/api/prayer", "Your prayer request was received. The church team will handle it privately.");
 
   return (
     <form className="form" onSubmit={onSubmit}>
@@ -48,15 +27,12 @@ export function PrayerForm() {
           I consent to this request being shared with the church prayer team. It will not be posted publicly on this website.
         </span>
       </label>
-      <label className="hp" aria-hidden="true">
-        Company
-        <input name="company" tabIndex={-1} autoComplete="off" />
-      </label>
+      <SpamCheck siteKey={siteKey} />
       <button className="btn" type="submit" disabled={status === "saving"}>
         {status === "saving" ? "Sending…" : "Send prayer request"}
       </button>
-      {status === "done" ? <p className="success">{message}</p> : null}
-      {status === "error" ? <p className="error">{message}</p> : null}
+      {status === "done" ? <p className="success" role="status">{message}</p> : null}
+      {status === "error" ? <p className="error" role="alert">{message}</p> : null}
     </form>
   );
 }

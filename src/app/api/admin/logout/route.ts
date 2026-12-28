@@ -1,10 +1,9 @@
-import { SESSION_COOKIE } from "@/lib/auth";
+import { assertSameOrigin, sessionCookie } from "@/lib/auth";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
   const response = Response.json({ ok: true });
-  response.headers.append(
-    "set-cookie",
-    `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
-  );
+  response.headers.append("set-cookie", sessionCookie("", 0));
   return response;
 }

@@ -1,22 +1,19 @@
-import type { Metadata } from "next";
+import { Paragraphs } from "@/components/Paragraphs";
+import { Photo, SlotPhoto } from "@/components/Photo";
 import { PublicShell } from "@/components/PublicShell";
 import { VolunteerForm } from "@/components/VolunteerForm";
 import { CHURCH } from "@/lib/church";
 import { getContent, getOpportunities } from "@/lib/content";
+import { pageInfo } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Serve",
-  description: "Volunteer interest at The Summit Church.",
-};
+const page = pageInfo("Serve", "Find ways to serve and volunteer at The Summit Church in Hackensack, NJ.", "/serve");
+export const metadata = page.metadata;
 
 export default async function ServePage() {
-  const [content, opportunities] = await Promise.all([
-    getContent(),
-    getOpportunities(true),
-  ]);
+  const [content, opportunities] = await Promise.all([getContent(), getOpportunities(true)]);
   return (
-    <PublicShell>
+    <PublicShell share={page.share}>
       <section className="page-hero">
         <div className="wrap">
           <p className="kicker">Serve</p>
@@ -26,34 +23,40 @@ export default async function ServePage() {
       </section>
       <section className="section">
         <div className="wrap">
-          <h2>Opportunities</h2>
-          {opportunities.length === 0 ? (
-            <p className="notice">
-              No volunteer openings are published yet. The church website does not currently list confirmed open positions. Administrators can add opportunities in the CMS.
-            </p>
-          ) : (
-            <div className="media-grid">
-              {opportunities.map((item) => (
-                <article className="panel" key={item.id}>
-                  {item.image_url ? <img src={item.image_url} alt="" /> : <div className="placeholder-art">Photo placeholder</div>}
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </article>
-              ))}
+          <div className="split">
+            <div>
+              <h2>What happens next</h2>
+              <Paragraphs text={content.serve_next_steps} />
+              <p>
+                Questions? Call <a href={CHURCH.phoneHref}>{CHURCH.phone}</a> or email{" "}
+                <a href={`mailto:${CHURCH.email}`}>{CHURCH.email}</a>.
+              </p>
             </div>
-          )}
+            <div className="frame offset-frame"><SlotPhoto content={content} name="img_serve" /></div>
+          </div>
+          {opportunities.length ? (
+            <div className="spaced">
+              <h2>Opportunities</h2>
+              <div className="media-grid">
+                {opportunities.map((item) => (
+                  <article className="panel" key={item.id}>
+                    <div className="thumb"><Photo src={item.image_url} alt={item.title} /></div>
+                    <h3>{item.title}</h3>
+                    <p className="prewrap">{item.description}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       </section>
       <section className="section section-aqua">
-        <div className="wrap split">
+        <div className="wrap split top">
           <div>
             <h2>Volunteer interest form</h2>
-            <p>
-              Questions: <a href={CHURCH.phoneHref}>{CHURCH.phone}</a> or{" "}
-              <a href={`mailto:${CHURCH.email}`}>{CHURCH.email}</a>
-            </p>
+            <p>Tell us a little about yourself and how you would like to help.</p>
           </div>
-          <VolunteerForm />
+          <VolunteerForm siteKey={process.env.TURNSTILE_SITE_KEY} opportunities={opportunities.map((o) => o.title)} />
         </div>
       </section>
     </PublicShell>

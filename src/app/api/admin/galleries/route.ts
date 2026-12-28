@@ -1,85 +1,77 @@
+import { adminRoute, InputError, int, link, required, uuid } from "@/lib/adminApi";
+import { getGalleries } from "@/lib/content";
 import { sql, sqlOne } from "@/lib/db";
-import { clean, guardAdmin } from "@/lib/guard";
+import { clean, isoDate } from "@/lib/guard";
 
-export async function GET(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  const galleries = await sql("select * from galleries order by year desc");
-  const photos = await sql("select * from gallery_photos order by sort_order");
-  return Response.json({ galleries, photos });
+function year(value: unknown) {
+  const y = int(value);
+  if (y < 1900 || y > 2200) throw new InputError("Enter a valid year.");
+  return y;
 }
 
-export async function POST(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  const action = clean(body?.action, 40);
-  if (action === "photo") {
-    const row = await sqlOne(
-      `insert into gallery_photos (gallery_id, image_url, caption, taken_on, sort_order, placeholder)
-       values ($1,$2,$3,$4,$5,$6) returning *`,
-      [
-        clean(body?.gallery_id, 40),
-        clean(body?.image_url, 500),
-        clean(body?.caption, 300),
-        clean(body?.taken_on, 20) || null,
-        Number(body?.sort_order ?? 0),
-        !clean(body?.image_url, 500),
-      ],
-    );
-    return Response.json({ photo: row });
+export const GET = adminRoute("content", async () => ({ galleries: await getGalleries(false) }));
+
+export const POST = adminRoute("content", async ({ body }) => {
+  if (body.action === "photos") {
+    const galleryId = uuid(body.gallery_id);
+    const urls = Array.isArray(body.image_urls) ? body.image_urls.slice(0, 100) : [];
+    if (!urls.length) throw new InputError("Choose at least one photograph.");
+    const images = urls.map((u) => link(u, "Photograph"));
+    const last = await sqlOne<{ n: number }>("select coalesce(max(sort_order), 0)::int as n from gallery_photos where gallery_id = $1", [galleryId]);
+    let order = Number(last?.n ?? 0);
+    const takenOn = isoDate(body.taken_on);
+    for (const image of images) {
+      order += 1;
+      await sql(
+        "insert into gallery_photos (gallery_id, image_url, caption, taken_on, sort_order, placeholder) values ($1,$2,'',$3,$4,$5)",
+        [galleryId, image, takenOn, order, !image],
+      );
+    }
+    return { added: images.length };
   }
-  const year = Number(body?.year);
-  if (!year) return Response.json({ error: "Year is required." }, { status: 400 });
-  const row = await sqlOne(
-    "insert into galleries (year, title, published, sort_order) values ($1,$2,$3,$4) returning *",
-    [year, clean(body?.title, 120) || `${year} Year in Review`, Boolean(body?.published), Number(body?.sort_order ?? 0)],
+  const y = year(body.year);
+  const gallery = await sqlOne(
+    "insert into galleries (year, title, published, sort_order) values ($1,$2,$3,0) returning id",
+    [y, clean(body.title, 120) || `${y} Year in Review`, Boolean(body.published)],
   );
-  return Response.json({ gallery: row });
-}
+  return { gallery };
+});
 
-export async function PUT(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  if (clean(body?.kind, 20) === "photo") {
+export const PUT = adminRoute("content", async ({ body }) => {
+  if (body.action === "reorder") {
+    const galleryId = uuid(body.gallery_id);
+    const ids = Array.isArray(body.ids) ? body.ids.map(uuid) : [];
     await sql(
-      `update gallery_photos set image_url=$2, caption=$3, taken_on=$4, sort_order=$5, placeholder=$6 where id=$1`,
-      [
-        clean(body?.id, 40),
-        clean(body?.image_url, 500),
-        clean(body?.caption, 300),
-        clean(body?.taken_on, 20) || null,
-        Number(body?.sort_order ?? 0),
-        !clean(body?.image_url, 500),
-      ],
+      `update gallery_photos p set sort_order = o.n from unnest($2::uuid[]) with ordinality as o(id, n)
+       where p.id = o.id and p.gallery_id = $1`,
+      [galleryId, ids],
     );
-    return Response.json({ ok: true });
+    return;
   }
-  await sql(
-    "update galleries set year=$2, title=$3, published=$4, sort_order=$5 where id=$1",
-    [
-      clean(body?.id, 40),
-      Number(body?.year),
-      clean(body?.title, 120),
-      Boolean(body?.published),
-      Number(body?.sort_order ?? 0),
-    ],
-  );
-  return Response.json({ ok: true });
-}
+  const id = uuid(body.id);
+  if (body.kind === "photo") {
+    const image = link(body.image_url, "Photograph");
+    await sql(
+      "update gallery_photos set image_url=$2, caption=$3, taken_on=$4, placeholder=$5 where id=$1",
+      [id, image, clean(body.caption, 300), isoDate(body.taken_on), !image],
+    );
+    return;
+  }
+  await sql("update galleries set year=$2, title=$3, published=$4 where id=$1", [
+    id,
+    year(body.year),
+    required(body.title, "Title", 120),
+    Boolean(body.published),
+  ]);
+});
 
-export async function DELETE(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  const url = new URL(request.url);
-  const photoId = url.searchParams.get("photo");
-  const id = url.searchParams.get("id");
-  if (photoId) {
-    await sql("delete from gallery_photos where id = $1", [photoId]);
-  } else if (id) {
-    await sql("delete from gallery_photos where gallery_id = $1", [id]);
-    await sql("delete from galleries where id = $1", [id]);
+export const DELETE = adminRoute("content", async ({ params }) => {
+  const photo = params.get("photo");
+  if (photo) {
+    await sql("delete from gallery_photos where id = $1", [uuid(photo)]);
+    return;
   }
-  return Response.json({ ok: true });
-}
+  const id = uuid(params.get("id"));
+  await sql("delete from gallery_photos where gallery_id = $1", [id]);
+  await sql("delete from galleries where id = $1", [id]);
+});

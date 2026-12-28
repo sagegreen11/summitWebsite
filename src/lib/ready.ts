@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { snapshotIfStale } from "./backup";
 import { sql, sqlOne } from "./db";
 import { seedContent } from "./seed";
 
@@ -16,6 +17,7 @@ async function boot(): Promise<void> {
   await sql("select 1");
   await seedContent();
   await bootstrapAdmin();
+  await snapshotIfStale().catch((error: unknown) => console.error("Backup snapshot failed", error));
 }
 
 async function bootstrapAdmin(): Promise<void> {

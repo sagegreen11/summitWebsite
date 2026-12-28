@@ -1,49 +1,32 @@
+import { adminRoute, int, link, required, uuid } from "@/lib/adminApi";
+import { getOpportunities } from "@/lib/content";
 import { sql, sqlOne } from "@/lib/db";
-import { clean, guardAdmin } from "@/lib/guard";
+import { clean } from "@/lib/guard";
 
-export async function GET(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  return Response.json({
-    opportunities: await sql("select * from serve_opportunities order by sort_order, title"),
-  });
-}
+const parse = (body: Record<string, unknown>) => [
+  required(body.title, "Title", 160),
+  clean(body.description, 2000),
+  link(body.image_url, "Image"),
+  Boolean(body.published),
+  int(body.sort_order),
+];
 
-export async function POST(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  const title = clean(body?.title, 160);
-  if (!title) return Response.json({ error: "Title is required." }, { status: 400 });
-  const row = await sqlOne(
-    `insert into serve_opportunities (title, description, image_url, published, sort_order)
-     values ($1,$2,$3,$4,$5) returning *`,
-    [title, clean(body?.description, 2000), clean(body?.image_url, 500), Boolean(body?.published), Number(body?.sort_order ?? 0)],
-  );
-  return Response.json({ opportunity: row });
-}
+export const GET = adminRoute("content", async () => ({ opportunities: await getOpportunities(false) }));
 
-export async function PUT(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+export const POST = adminRoute("content", async ({ body }) => ({
+  opportunity: await sqlOne(
+    "insert into serve_opportunities (title, description, image_url, published, sort_order) values ($1,$2,$3,$4,$5) returning id",
+    parse(body),
+  ),
+}));
+
+export const PUT = adminRoute("content", async ({ body }) => {
   await sql(
-    `update serve_opportunities set title=$2, description=$3, image_url=$4, published=$5, sort_order=$6, updated_at=now() where id=$1`,
-    [
-      clean(body?.id, 40),
-      clean(body?.title, 160),
-      clean(body?.description, 2000),
-      clean(body?.image_url, 500),
-      Boolean(body?.published),
-      Number(body?.sort_order ?? 0),
-    ],
+    "update serve_opportunities set title=$2, description=$3, image_url=$4, published=$5, sort_order=$6, updated_at=now() where id=$1",
+    [uuid(body.id), ...parse(body)],
   );
-  return Response.json({ ok: true });
-}
+});
 
-export async function DELETE(request: Request) {
-  const admin = await guardAdmin(request);
-  if (admin instanceof Response) return admin;
-  await sql("delete from serve_opportunities where id = $1", [new URL(request.url).searchParams.get("id") ?? ""]);
-  return Response.json({ ok: true });
-}
+export const DELETE = adminRoute("content", async ({ params }) => {
+  await sql("delete from serve_opportunities where id = $1", [uuid(params.get("id"))]);
+});

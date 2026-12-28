@@ -1,18 +1,16 @@
-import type { Metadata } from "next";
+import { pageInfo } from "@/lib/seo";
 import { Paragraphs } from "@/components/Paragraphs";
 import { PublicShell } from "@/components/PublicShell";
 import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Statements of Faith",
-  description: "Statements of faith published by The Summit Church.",
-};
+const page = pageInfo("Statements of Faith", "Statements of faith published by The Summit Church.", "/about/beliefs");
+export const metadata = page.metadata;
 
 export default async function BeliefsPage() {
   const content = await getContent();
   return (
-    <PublicShell>
+    <PublicShell share={page.share}>
       <section className="page-hero">
         <div className="wrap">
           <p className="kicker">About Us</p>

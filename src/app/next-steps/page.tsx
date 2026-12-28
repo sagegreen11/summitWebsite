@@ -1,15 +1,18 @@
-import type { Metadata } from "next";
+import { pageInfo } from "@/lib/seo";
+import { SlotPhoto } from "@/components/Photo";
+import { getContent } from "@/lib/content";
 import { PublicShell } from "@/components/PublicShell";
 import { CHURCH } from "@/lib/church";
 
-export const metadata: Metadata = {
-  title: "Next Steps",
-  description: "Follow Jesus, baptism, and membership at The Summit Church.",
-};
+const page = pageInfo("Next Steps", "Follow Jesus, baptism, and membership at The Summit Church.", "/next-steps");
+export const metadata = page.metadata;
 
-export default function NextStepsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function NextStepsPage() {
+  const content = await getContent();
   return (
-    <PublicShell>
+    <PublicShell share={page.share}>
       <section className="page-hero">
         <div className="wrap">
           <p className="kicker">Next Steps</p>
@@ -35,7 +38,7 @@ export default function NextStepsPage() {
               </p>
             </div>
             <div className="frame">
-              <img src="/images/baptism.jpg" alt="A baptism at The Summit Church" />
+              <SlotPhoto content={content} name="img_baptism" />
             </div>
           </article>
           <article className="panel">

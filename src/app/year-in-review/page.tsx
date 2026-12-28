@@ -1,25 +1,19 @@
-import type { Metadata } from "next";
+import Link from "next/link";
+import { MemoryGrid } from "@/components/Photo";
 import { PublicShell } from "@/components/PublicShell";
 import { getContent, getGalleries } from "@/lib/content";
+import { pageInfo } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Year in Review",
-  description: "Photo memories from The Summit Church, organized by year.",
-};
+const page = pageInfo("Year in Review", "Photo memories from The Summit Church, organized by year.", "/year-in-review");
+export const metadata = page.metadata;
 
-export default async function YearInReviewPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ year?: string }>;
-}) {
+export default async function YearInReviewPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const { year } = await searchParams;
   const [content, galleries] = await Promise.all([getContent(), getGalleries(true)]);
-  const years = galleries.map((gallery) => gallery.year);
-  const selected = galleries.find((gallery) => String(gallery.year) === year) ?? galleries[0];
-
+  const selected = galleries.find((g) => String(g.year) === year) ?? galleries[0];
   return (
-    <PublicShell>
+    <PublicShell share={page.share}>
       <section className="page-hero">
         <div className="wrap">
           <p className="kicker">Memories</p>
@@ -29,34 +23,20 @@ export default async function YearInReviewPage({
       </section>
       <section className="section">
         <div className="wrap">
-          <div className="view-switch" style={{ marginBottom: "1.2rem" }}>
-            {years.map((item) => (
-              <a key={item} className="btn btn-outline" href={`/year-in-review?year=${item}`}>
-                {item}
-              </a>
+          <nav className="view-switch year-switch" aria-label="Years">
+            {galleries.map((g) => (
+              <Link key={g.id} className={`btn ${g.id === selected?.id ? "btn-teal" : "btn-outline"}`} aria-current={g.id === selected?.id ? "page" : undefined} href={`/year-in-review?year=${g.year}`}>
+                {g.year}
+              </Link>
             ))}
-          </div>
+          </nav>
           {selected ? (
             <>
               <h2>{selected.title}</h2>
-              <div className="memory-grid">
-                {selected.photos.map((photo) => (
-                  <figure className="memory-card frame" key={photo.id}>
-                    {photo.image_url ? (
-                      <img src={photo.image_url} alt={photo.caption || "Church memory"} />
-                    ) : (
-                      <div className="placeholder-art">Photograph placeholder</div>
-                    )}
-                    <figcaption className="caption">
-                      {photo.caption}
-                      {photo.taken_on ? ` · ${String(photo.taken_on).slice(0, 10)}` : ""}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
+              <MemoryGrid photos={selected.photos} year={selected.year} />
             </>
           ) : (
-            <p>No published galleries yet.</p>
+            <p>Check back soon for memories from our church family.</p>
           )}
         </div>
       </section>
